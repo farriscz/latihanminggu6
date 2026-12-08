@@ -117,7 +117,7 @@ class ProductController extends Controller
 
     public function destroy($id)
     {
-        // query untuk hapus data dari database
+        
         Product::findOrFail($id)->delete();
         return redirect('/product')->with('message', 'Data Berhasil Dihapus');
     }

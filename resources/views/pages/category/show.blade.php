@@ -27,8 +27,10 @@
                     <td>{{$item->category_name}}</td>
                     <td>{{$item->description}}</td>
                     <td>
-                        <button type="button" class="btn btn-warning">Edit</button>
-                        <button type="button" class="btn btn-danger">Hapus</button>
+                        <a href="/category/{{$item->id_category}}/edit" class="btn btn-warning">Edit</a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#hapus{{$item->id_category}}">
+                            Hapus
+                        </button>
                     </td>
                 </tr>
                 @empty
@@ -46,4 +48,27 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus -->
+@foreach ($kategori as $item)
+<div class="modal fade" id="hapus{{$item->id_category}}" tabindex="-1" aria-labelledby="modalLabel{{$item->id_category}}" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="/category/{{$item->id_category}}" method="POST" class="modal-content">
+            @csrf
+            @method('DELETE')
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel{{$item->id_category}}">KONFIRMASI ULANG !!!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Apakah anda yakin akan menghapus kategori <b>{{$item->category_name}}</b> ini?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-danger">Hapus Data</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endforeach
 @endsection
