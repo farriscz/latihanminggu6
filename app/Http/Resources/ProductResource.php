@@ -7,9 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProductResource extends JsonResource
 {
-    /**
-     * Transformasi model Produk menjadi format JSON yang rapi dan terstruktur.
-     */
     public function toArray(Request $request): array
     {
         return [
@@ -19,7 +16,7 @@ class ProductResource extends JsonResource
             'status_stok' => $this->stock_product > 0 ? 'Tersedia' : 'Habis',
             'harga' => $this->price_product,
             'harga_format' => 'Rp ' . number_format($this->price_product, 0, ',', '.'),
-            'deskripsi' => $this->desc_product,
+            'deskripsi' => $this->desc_product ?? $this->description_product,
             'kategori' => [
                 'id' => $this->category?->id_category,
                 'nama' => $this->category?->category_name,

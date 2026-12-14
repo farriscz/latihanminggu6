@@ -7,14 +7,11 @@ use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class ProductApiController extends Controller
 {
-    /**
-     * GET /api/products
-     * Mengambil seluruh data produk beserta relasi kategori menggunakan ProductResource.
-     */
     public function index(): JsonResponse
     {
         $products = Product::with('category')->orderBy('id_product', 'desc')->get();
@@ -27,10 +24,6 @@ class ProductApiController extends Controller
         ], 200);
     }
 
-    /**
-     * POST /api/products
-     * Memvalidasi input JSON dan menyimpan data produk baru ke database.
-     */
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -49,7 +42,13 @@ class ProductApiController extends Controller
             ], 422);
         }
 
-        $product = Product::create($validator->validated());
+        $data = $validator->validated();
+        if (Schema::hasColumn('products', 'description_product')) {
+            $data['description_product'] = $data['desc_product'];
+            unset($data['desc_product']);
+        }
+
+        $product = Product::create($data);
         $product->load('category');
 
         return response()->json([
@@ -59,10 +58,6 @@ class ProductApiController extends Controller
         ], 201);
     }
 
-    /**
-     * GET /api/products/{id}
-     * Mengambil detail 1 produk berdasarkan primary key (id_product).
-     */
     public function show($id): JsonResponse
     {
         $product = Product::with('category')->find($id);
@@ -82,10 +77,6 @@ class ProductApiController extends Controller
         ], 200);
     }
 
-    /**
-     * PUT / PATCH /api/products/{id}
-     * Memperbarui data produk berdasarkan primary key (id_product).
-     */
     public function update(Request $request, $id): JsonResponse
     {
         $product = Product::find($id);
@@ -114,7 +105,13 @@ class ProductApiController extends Controller
             ], 422);
         }
 
-        $product->update($validator->validated());
+        $data = $validator->validated();
+        if (isset($data['desc_product']) && Schema::hasColumn('products', 'description_product')) {
+            $data['description_product'] = $data['desc_product'];
+            unset($data['desc_product']);
+        }
+
+        $product->update($data);
         $product->load('category');
 
         return response()->json([
@@ -124,10 +121,6 @@ class ProductApiController extends Controller
         ], 200);
     }
 
-    /**
-     * DELETE /api/products/{id}
-     * Menghapus data produk berdasarkan primary key (id_product).
-     */
     public function destroy($id): JsonResponse
     {
         $product = Product::find($id);
